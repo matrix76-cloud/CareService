@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+.env
+.env.local
+
+# Firebase / secrets — 절대 커밋 금지
+.firebase/
+serviceAccountKey.json
+google-services.json
+*-firebase-adminsdk-*.json
+
+# editor
+.vscode/*
+!.vscode/settings.json
