@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import styled from 'styled-components';
-import { REQUEST_FEED, VIDEOS, PARTNERS, CERT_STEPS, PROCESS_STEPS, CHAT_DEMO } from '../domain/mockData';
+import styled, { keyframes } from 'styled-components';
+import { REQUEST_FEED, VIDEOS, CERT_STEPS, PROCESS_STEPS, CHAT_DEMO, NOTIFY_SAMPLES } from '../domain/mockData';
 import { PLANS, PRICING_NOTES, won } from '../domain/pricing';
 import { LogoMark, IconCompany, IconHomeCare, IconUser, IconMenu } from './icons';
 import { PROCESS_ART, ArtPrice, ArtShield, ArtMatch } from './processArt';
@@ -75,6 +75,7 @@ export default function PCLanding() {
           <Nav>
             <a href="#about">구해줘 홍여사 알아보기</a>
             <a href="#process">이용 절차</a>
+            <a href="#notify">실시간 공유</a>
             <a href="#pricing">요금제</a>
             <a href="#manager">매니저 지원</a>
             <a href="#contact">고객센터</a>
@@ -138,10 +139,10 @@ export default function PCLanding() {
             <p className="note">🛡️ 자격증 보유 + 자체 심사 통과 매니저만 활동해요</p>
           </ManagerCard>
 
-          <Contact href="tel:1661-5564">
+          <Contact href="tel:010-6214-9756">
             <span className="badge">연중<br/>무휴</span>
             <div className="num">
-              <strong>1661-5564</strong>
+              <strong>010-6214-9756</strong>
               <span className="time">☀️🌙 09시 ~ 22시까지</span>
             </div>
           </Contact>
@@ -165,14 +166,16 @@ export default function PCLanding() {
         <Wide>
           <CenterTitle>서비스 <b>이용 절차</b>는 어떻게 될까요?</CenterTitle>
           <ProcessGrid>
-            {PROCESS_STEPS.map((s) => {
+            {PROCESS_STEPS.map((s, i) => {
               const Art = PROCESS_ART[s.n];
               return (
-                <ProcessCard key={s.n}>
+                <ProcessCard key={s.n} style={{ '--i': i }}>
                   <span className="num">{s.n}</span>
                   <span className="art">{Art ? <Art /> : s.ic}</span>
-                  <strong>{s.t}</strong>
-                  <p>{s.d}</p>
+                  <div className="txt">
+                    <strong>{s.t}</strong>
+                    <p>{s.d}</p>
+                  </div>
                 </ProcessCard>
               );
             })}
@@ -180,15 +183,41 @@ export default function PCLanding() {
         </Wide>
       </Section>
 
+      {/* 보호자에게 어떻게 공유되나요 */}
+      <Section id="notify">
+        <Wide>
+          <CenterTitle>보호자에게 <b>어떻게 공유</b>되나요?</CenterTitle>
+          <CenterSub>카카오톡 또는 문자로 <b>실시간 내용 전달</b> — 보호자도 안심되는 병원동행</CenterSub>
+          <NotifyGrid>
+            {NOTIFY_SAMPLES.map((n) => (
+              <NotifyCard key={n.key}>
+                <span className="tag">{n.label} <em>· {n.to}</em></span>
+                <div className="kk">
+                  <img src={n.img} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                  <div className="mock">
+                    <div className="kkhead"><span className="dot" />알림톡 도착</div>
+                    <div className="kkbody">
+                      <strong>[구해줘 홍여사]</strong>
+                      <p>{n.body}</p>
+                      <span className="kkbtn">{n.btn}</span>
+                    </div>
+                  </div>
+                </div>
+              </NotifyCard>
+            ))}
+          </NotifyGrid>
+        </Wide>
+      </Section>
+
       {/* 요금제 */}
       <Section id="pricing">
         <Wide>
           <CenterTitle>병원동행 · 통합돌봄 <b>서비스 요금</b></CenterTitle>
-          <CenterSub>요금은 <b>정찰제로 고정</b>입니다 — 이용자가 조절하지 않아요. <span className="vat">VAT 포함</span></CenterSub>
+          <CenterSub>요금은 <b>정찰제로 고정</b>입니다 — 이용자가 조절하지 않아요.</CenterSub>
           <PlanGrid>
             {PLANS.map((p) => (
               <PlanCard key={p.key} $featured={p.featured}>
-                {p.ribbon && <Ribbon>🔔 {p.ribbon}</Ribbon>}
+                {p.ribbon && <Ribbon>{p.ribbon}</Ribbon>}
                 <TimeBadge $featured={p.featured}>{p.hours}시간</TimeBadge>
                 <PlanName>{p.name}</PlanName>
                 <PlanPrice $featured={p.featured}>{won(p.price)}</PlanPrice>
@@ -297,14 +326,6 @@ export default function PCLanding() {
           </CertSteps>
           <CertNote>합격 기준 : 수강점수 40% + 시험점수 60% = 100점 만점 중 <b>60점 이상</b> 합격 · 기출문제 무료 제공으로 누구나 어렵지 않게 취득할 수 있습니다.</CertNote>
           <CertCta as={Link} to="/manager-cert">자격증 상세 보기</CertCta>
-        </Wide>
-      </Section>
-
-      {/* 자격증 교육 제휴기관 */}
-      <Section className="gray">
-        <Wide>
-          <SecTitle>자격증 교육 제휴기관</SecTitle>
-          <Partners>{PARTNERS.map((p) => <PartnerCard key={p}>{p}</PartnerCard>)}</Partners>
         </Wide>
       </Section>
 
@@ -482,7 +503,7 @@ const CenterSub = styled.p`
   @media (max-width: 1024px) { font-size: 15px; margin-top: 10px; }
 `;
 const AboutFeatures = styled.div`
-  margin-top: 56px; display: flex; flex-direction: column; gap: 28px;
+  margin: 56px auto 0; max-width: 1000px; display: flex; flex-direction: column; gap: 28px;
   @media (max-width: 1024px) { margin-top: 28px; gap: 16px; }
 `;
 const FeatureRow = styled.div`
@@ -517,23 +538,60 @@ const FeatureRow = styled.div`
   }
 `;
 const ProcessGrid = styled.div`
-  display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-top: 36px;
-  @media (max-width: 1024px) { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
-  @media (max-width: 560px) { grid-template-columns: 1fr; }
+  display: flex; flex-direction: column; gap: 16px; margin: 36px auto 0; max-width: 760px;
+  @media (max-width: 560px) { gap: 12px; margin-top: 24px; }
+`;
+const processHl = keyframes`
+  0%, 18%, 100% { border-color: ${C.line}; box-shadow: none; transform: scale(1); }
+  9% { border-color: ${C.orange}; box-shadow: 0 10px 26px rgba(244,121,32,.18); transform: scale(1.018); }
+`;
+const processNum = keyframes`
+  0%, 18%, 100% { color: #F4F4F4; }
+  9% { color: #FCE3B8; }
 `;
 const ProcessCard = styled.div`
-  position: relative; overflow: hidden; text-align: center;
-  border-radius: 16px; padding: 34px 28px 30px; background: #fff; border: 1px solid ${C.line};
-  .num { position: absolute; top: 12px; right: 20px; font-size: 60px; font-weight: 800; color: #F4F4F4; line-height: 1; z-index: 0; }
-  .art { position: relative; z-index: 1; width: 140px; height: 140px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 64px; }
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 24px;
+  border-radius: 16px; padding: 22px 30px; background: #fff; border: 1px solid ${C.line};
+  animation: ${processHl} 7.2s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 1.2s);
+  .num { position: absolute; top: 50%; right: 28px; transform: translateY(-50%); font-size: 64px; font-weight: 800; color: #F4F4F4; line-height: 1; z-index: 0; animation: ${processNum} 7.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 1.2s); }
+  .art { position: relative; z-index: 1; width: 96px; height: 96px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; }
   .art svg { width: 100%; height: 100%; display: block; }
-  strong { display: block; margin: 16px 0 10px; font-size: 19px; font-weight: 800; }
+  .txt { position: relative; z-index: 1; }
+  strong { display: block; margin: 0 0 8px; font-size: 19px; font-weight: 800; }
   p { font-size: 14px; color: ${C.sub}; line-height: 1.6; white-space: pre-line; }
+  @media (max-width: 560px) { padding: 18px 20px; gap: 16px; .art { width: 72px; height: 72px; } }
+  @media (prefers-reduced-motion: reduce) { &, .num { animation: none; } }
+`;
+const NotifyGrid = styled.div`
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 44px;
+  @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 30px; }
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+`;
+const NotifyCard = styled.div`
+  display: flex; flex-direction: column; gap: 12px;
+  .tag { font-size: 17px; font-weight: 800; color: ${C.text}; padding-left: 2px; }
+  .tag em { font-style: normal; font-weight: 600; font-size: 14px; color: ${C.sub}; }
+  .kk { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 360px;
+    border-radius: 16px; overflow: hidden; background: #93ACC8; padding: 18px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .kk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; background: #fff; }
+  .mock { flex: 1; display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; }
+  .kkhead { display: flex; align-items: center; gap: 8px; background: #FEE500; color: #3C1E1E;
+    font-size: 13px; font-weight: 700; padding: 11px 15px; }
+  .kkhead .dot { width: 16px; height: 16px; border-radius: 4px; background: #3C1E1E; }
+  .kkbody { flex: 1; display: flex; flex-direction: column; padding: 18px 16px 18px; }
+  .kkbody strong { display: block; font-size: 14px; font-weight: 800; margin-bottom: 11px; color: ${C.text}; }
+  .kkbody p { font-size: 13.5px; color: #555; line-height: 1.75; white-space: pre-line; }
+  .kkbtn { display: block; text-align: center; margin-top: auto; padding: 11px;
+    border: 1px solid #E6E6E6; border-radius: 8px; font-size: 13px; font-weight: 600; color: #777; }
 `;
 const PlanGrid = styled.div`
-  display: grid; grid-template-columns: repeat(5,1fr); gap: 20px; margin-top: 48px; align-items: stretch;
-  @media (max-width: 1024px) { grid-template-columns: 1fr 1fr; gap: 30px 16px; margin-top: 34px; }
-  @media (max-width: 560px) { grid-template-columns: 1fr; gap: 30px; }
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 48px; align-items: stretch;
+  & > * { width: calc((100% - 40px) / 3); }
+  @media (max-width: 1024px) { gap: 30px 16px; margin-top: 34px; & > * { width: calc((100% - 16px) / 2); } }
+  @media (max-width: 560px) { gap: 30px; & > * { width: 100%; } }
 `;
 const PlanCard = styled.div`
   position: relative; border-radius: 20px; padding: 38px 26px;
@@ -666,14 +724,6 @@ const CertCta = styled.button`
   border: none; cursor: pointer; text-decoration: none; text-align: center;
   &:hover { background: ${C.greenDark}; }
   &:active { background: ${C.greenDark}; }
-`;
-const Partners = styled.div`
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
-  @media (max-width: 1024px) { grid-template-columns: 1fr 1fr; }
-`;
-const PartnerCard = styled.div`
-  height: 72px; display: flex; align-items: center; justify-content: center;
-  border: 1px solid ${C.line}; border-radius: 12px; font-size: 16px; font-weight: 700; color: ${C.sub};
 `;
 const Footer = styled.footer`
   background: #2B2B2B; color: #cfcfcf; padding: 36px 0;

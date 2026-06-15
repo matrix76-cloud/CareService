@@ -64,6 +64,18 @@ export const CHAT_DEMO = [
   { me: false, text: '실시간으로 알려주셔서 정말 안심돼요. 감사합니다!' },
 ];
 
+// 보호자에게 공유되는 알림톡 7종 미리보기 (실제 스샷은 심사 후 img 경로 채우면 자동 교체)
+// img: public/notify/ 에 PNG 넣으면 말풍선 목업 대신 실사 스샷으로 교체됨 (없으면 텍스트 목업)
+export const NOTIFY_SAMPLES = [
+  { key: 'welcome', label: '가입 환영', to: '신규 회원', body: '행렬이님, 구해줘 홍여사 가입을 환영합니다.\n이제 병원동행 신청과 진행 상황을\n앱에서 바로 확인하실 수 있습니다.', btn: '구해줘 홍여사 바로가기', img: '/notify/notify-welcome.png' },
+  { key: 'match', label: '매칭 확정', to: '매니저', body: '김홍단님, 병원동행 매칭이 확정되었습니다.\n· 일시 : 6/25(수) 09:00\n· 병원 : 서울대병원\n· 의뢰자 : 이행렬', btn: '동행 정보 확인', img: '/notify/notify-match.png' },
+  { key: 'pay', label: '결제·예약 확정', to: '의뢰자', body: '이행렬님, 병원동행 예약이 확정되었습니다.\n· 일시 : 6/25(수) 09:00\n· 병원 : 서울대병원\n· 담당 매니저 : 김홍단\n· 결제금액 : 62,000원', btn: '예약 내용 확인', img: '/notify/notify-pay.png' },
+  { key: 'start', label: '동행 시작', to: '보호자', body: '박순자님의 병원동행이 시작되었습니다.\n· 담당 매니저 : 김홍단\n· 병원 : 서울대병원\n· 시작 시각 : 09:00\n동행이 끝나면 진료 내용을 전해드립니다.', btn: '진행 상황 보기', img: '/notify/notify-start.png' },
+  { key: 'done', label: '동행 완료 · 진료결과', to: '보호자', body: '박순자님의 병원동행이 완료되었습니다.\n· 병원 : 서울대병원\n· 진료 요약 : 혈압 안정, 처방약 수령 완료,\n  다음 예약 7/9(수)', btn: '진료 내용 확인', img: '/notify/notify-done.png' },
+  { key: 'settle', label: '정산 완료', to: '매니저', body: '김홍단님, 정산이 완료되었습니다.\n· 동행 건 : 6/25 서울대병원\n· 정산금액 : 52,000원\n· 입금 예정일 : 6/26(목)', btn: '정산 내역 확인', img: '/notify/notify-settle.png' },
+  { key: 'auth', label: '인증번호', to: '가입 인증', body: '본인 확인을 위한 인증번호입니다.\n인증번호 [582914]를 입력해 주세요.\n· 타인에게 절대 알려주지 마세요.', btn: '구해줘 홍여사 바로가기', img: '/notify/notify-auth.png' },
+];
+
 // 병원동행 매니저 자격증 취득 단계 (한국직업능력진흥원 정식 등록 민간자격, 등록번호 2024-005002)
 export const CERT_STEPS = [
   { n: '01', t: '응시자격', d: '학력·나이 제한 없이\n누구나 응시 가능' },

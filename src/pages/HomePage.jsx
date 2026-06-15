@@ -102,10 +102,10 @@ export default function HomePage() {
       </ManagerBox>
 
       {/* 전화 안내 */}
-      <Phone href="tel:1661-5564">
+      <Phone href="tel:010-6214-9756">
         <span className="badge">연중<br/>무휴</span>
         <div className="num">
-          <strong>1661-5564</strong>
+          <strong>010-6214-9756</strong>
           <span className="time">09시 ~ 22시까지</span>
         </div>
       </Phone>
