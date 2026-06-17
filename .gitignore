@@ -12,6 +12,9 @@ serviceAccountKey.json
 google-services.json
 *-firebase-adminsdk-*.json
 
+# 알림톡 테스트 러너 (커밋 금지)
+functions/_localtest.js
+
 # editor
 .vscode/*
 !.vscode/settings.json

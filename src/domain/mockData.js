@@ -73,7 +73,6 @@ export const NOTIFY_SAMPLES = [
   { key: 'start', label: '동행 시작', to: '보호자', body: '박순자님의 병원동행이 시작되었습니다.\n· 담당 매니저 : 김홍단\n· 병원 : 서울대병원\n· 시작 시각 : 09:00\n동행이 끝나면 진료 내용을 전해드립니다.', btn: '진행 상황 보기', img: '/notify/notify-start.png' },
   { key: 'done', label: '동행 완료 · 진료결과', to: '보호자', body: '박순자님의 병원동행이 완료되었습니다.\n· 병원 : 서울대병원\n· 진료 요약 : 혈압 안정, 처방약 수령 완료,\n  다음 예약 7/9(수)', btn: '진료 내용 확인', img: '/notify/notify-done.png' },
   { key: 'settle', label: '정산 완료', to: '매니저', body: '김홍단님, 정산이 완료되었습니다.\n· 동행 건 : 6/25 서울대병원\n· 정산금액 : 52,000원\n· 입금 예정일 : 6/26(목)', btn: '정산 내역 확인', img: '/notify/notify-settle.png' },
-  { key: 'auth', label: '인증번호', to: '가입 인증', body: '본인 확인을 위한 인증번호입니다.\n인증번호 [582914]를 입력해 주세요.\n· 타인에게 절대 알려주지 마세요.', btn: '구해줘 홍여사 바로가기', img: '/notify/notify-auth.png' },
 ];
 
 // 병원동행 매니저 자격증 취득 단계 (한국직업능력진흥원 정식 등록 민간자격, 등록번호 2024-005002)

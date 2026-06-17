@@ -1,0 +1,13 @@
+{
+  "name": "careservice-functions",
+  "description": "Cloud Functions for 구해줘 홍여사 (CareService)",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^13.6.1",
+    "firebase-functions": "^7.0.5"
+  },
+  "private": true
+}

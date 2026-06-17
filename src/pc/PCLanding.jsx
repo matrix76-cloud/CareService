@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
-import { REQUEST_FEED, VIDEOS, CERT_STEPS, PROCESS_STEPS, CHAT_DEMO, NOTIFY_SAMPLES } from '../domain/mockData';
+import { REQUEST_FEED, VIDEOS, CERT_STEPS, PROCESS_STEPS, NOTIFY_SAMPLES } from '../domain/mockData';
 import { PLANS, PRICING_NOTES, won } from '../domain/pricing';
 import { LogoMark, IconCompany, IconHomeCare, IconUser, IconMenu } from './icons';
 import { PROCESS_ART, ArtPrice, ArtShield, ArtMatch } from './processArt';
@@ -190,10 +190,10 @@ export default function PCLanding() {
           <CenterSub>카카오톡 또는 문자로 <b>실시간 내용 전달</b> — 보호자도 안심되는 병원동행</CenterSub>
           <NotifyGrid>
             {NOTIFY_SAMPLES.map((n) => (
-              <NotifyCard key={n.key}>
+              <NotifyCard key={n.key} className="notify-card has-shot">
                 <span className="tag">{n.label} <em>· {n.to}</em></span>
                 <div className="kk">
-                  <img src={n.img} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                  <img src={n.img} alt={`${n.label} 알림톡 예시`} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.closest('.notify-card')?.classList.remove('has-shot'); }} />
                   <div className="mock">
                     <div className="kkhead"><span className="dot" />알림톡 도착</div>
                     <div className="kkbody">
@@ -231,22 +231,6 @@ export default function PCLanding() {
             <div><h4>취소 및 변경 수수료</h4>{PRICING_NOTES.cancel.map((c, i) => <p key={i}>- {c}</p>)}</div>
             <div><h4>서비스 이용 시간 초과 시</h4>{PRICING_NOTES.overtime.map((c, i) => <p key={i}>- {c}</p>)}</div>
           </NoteBox>
-        </Wide>
-      </Section>
-
-      {/* 알림톡 (보호자 실시간 공유) */}
-      <Section className="gray" id="notify">
-        <Wide>
-          <CenterTitle>보호자에게 <b>어떻게</b> 공유되나요?</CenterTitle>
-          <CenterSub>카카오톡 또는 문자로 <b>실시간</b> 내용 전달 — 보호자도 <b>안심</b>되는 병원동행</CenterSub>
-          <PhoneWrap>
-            <PhoneMock>
-              <div className="bar">💬 구해줘 홍여사 동행 알림</div>
-              <div className="chats">
-                {CHAT_DEMO.map((c, i) => <Bubble key={i} $me={c.me}>{c.text}</Bubble>)}
-              </div>
-            </PhoneMock>
-          </PhoneWrap>
         </Wide>
       </Section>
 
@@ -565,7 +549,7 @@ const ProcessCard = styled.div`
   @media (prefers-reduced-motion: reduce) { &, .num { animation: none; } }
 `;
 const NotifyGrid = styled.div`
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 44px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 44px;
   @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 30px; }
   @media (max-width: 560px) { grid-template-columns: 1fr; }
 `;
@@ -576,7 +560,9 @@ const NotifyCard = styled.div`
   .kk { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 360px;
     border-radius: 16px; overflow: hidden; background: #93ACC8; padding: 18px;
     box-shadow: 0 6px 18px rgba(0,0,0,.08); }
-  .kk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; background: #fff; }
+  /* 실제 캡처가 있는 카드: 카톡 스샷(세로 비율) 전체가 잘리지 않게 contain + 카톡 배경색 */
+  &.has-shot .kk { aspect-ratio: 75 / 145; min-height: 0; padding: 0; }
+  .kk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 2; background: #93ACC8; }
   .mock { flex: 1; display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; }
   .kkhead { display: flex; align-items: center; gap: 8px; background: #FEE500; color: #3C1E1E;
     font-size: 13px; font-weight: 700; padding: 11px 15px; }
@@ -629,19 +615,6 @@ const NoteBox = styled.div`
   h4 { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
   p { font-size: 14px; color: ${C.sub}; line-height: 1.8; }
   @media (max-width: 1024px) { grid-template-columns: 1fr; gap: 18px; padding: 20px; }
-`;
-const PhoneWrap = styled.div` display: flex; justify-content: center; margin-top: 40px; `;
-const PhoneMock = styled.div`
-  width: 360px; max-width: 100%; background: #fff; border: 10px solid #1f1f1f; border-radius: 40px; overflow: hidden;
-  box-shadow: 0 16px 40px rgba(0,0,0,.15);
-  .bar { background: ${C.orange}; color: #fff; font-weight: 700; font-size: 15px; padding: 16px; text-align: center; }
-  .chats { background: #B2C7DA; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 480px; }
-`;
-const Bubble = styled.div`
-  max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5;
-  align-self: ${({ $me }) => ($me ? 'flex-start' : 'flex-end')};
-  background: ${({ $me }) => ($me ? '#fff' : '#FEE500')};
-  color: #222;
 `;
 const FeedRow = styled.div`
   display: flex; align-items: center; gap: 24px; background: #fff;

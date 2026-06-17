@@ -10,6 +10,7 @@ import CertInfoPage from './pages/CertInfoPage';
 import PCLanding from './pc/PCLanding';
 import CertPage from './pc/CertPage';
 import { useIsDesktop } from './hooks/useIsDesktop';
+import { isWebView } from './hooks/useIsWebView';
 
 export default function App() {
   const isDesktop = useIsDesktop();
@@ -24,7 +25,18 @@ export default function App() {
     );
   }
 
-  // 모바일 = 앱 (하단 4탭)
+  // 모바일 웹(웹뷰 아닌 일반 브라우저) = PC 랜딩 홍보 내용 그대로
+  // (앱 하단 탭바는 PCLanding에 없으므로 자동 제거됨, 사업자 정보 푸터는 유지)
+  if (!isWebView()) {
+    return (
+      <Routes>
+        <Route path="/manager-cert" element={<CertPage />} />
+        <Route path="*" element={<PCLanding />} />
+      </Routes>
+    );
+  }
+
+  // 웹뷰(앱) = 앱 (하단 4탭)
   return (
     <Routes>
       <Route path="/" element={<Layout><HomePage /></Layout>} />
