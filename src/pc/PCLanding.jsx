@@ -6,10 +6,18 @@ import { PLANS, PRICING_NOTES, won } from '../domain/pricing';
 import { LogoMark, IconCompany, IconHomeCare, IconUser, IconMenu } from './icons';
 import { PROCESS_ART, ArtPrice, ArtShield, ArtMatch } from './processArt';
 
-// 케어인(Care-in) 랜딩 데스크탑 복제 — 오렌지 #F47920 + 그린 #4DB6AC
+// 미니멀 개편 (쉐어잇 톤) — 무채색 명도 계층 + 오렌지는 포인트로만
 const C = {
+  // 브랜드 포인트 (CTA·아이콘에만 절제해서 사용)
   orange: '#F47920', orangeDark: '#E86A10', green: '#4DB6AC', greenDark: '#3DA59B',
-  mint: '#E9F6EC', text: '#333333', sub: '#888888', line: '#ECECEC', star: '#FFB23E',
+  // 무채색 텍스트 계층 (쉐어잇 gray014~gray084 차용)
+  ink: '#191919',      // 거의 검정 — 제목
+  text: '#3A3A3A',     // 본문
+  gray: '#6B6B6B',     // 보조 본문
+  sub: '#9A9A9A',      // 캡션·약한 텍스트
+  line: '#ECECEC',     // 얇은 경계선
+  soft: '#F7F7F8',     // 아주 옅은 회색 섹션 배경
+  mint: '#F7F7F8', star: '#FFB23E',
 };
 
 // 가운데 2x2 이미지 그리드 (플레이스홀더 — 실제 사진은 img 경로 채우면 교체)
@@ -21,11 +29,12 @@ const TILES = [
   { id: 't4', copy: '병원, 이동 생활을\n하나로', grad: 'linear-gradient(135deg,#EE8A3D,#E86A10)', emoji: '🚗', img: '/gallery/care-4.jpg' },
 ];
 
-// 구해줘 홍여사 차별점 — 이미지(일러스트) + 설명 1줄짜리 섹션으로 펼침
+// 구해줘 홍여사 차별점 — 실제 사진(위) + 제목·설명(아래) 가로 3열 카드
+// img 로드 실패 시 art(일러스트)가 fallback 으로 표시됨
 const ABOUT_FEATURES = [
-  { art: <ArtPrice />, title: '정찰제 고정 요금', desc: '시간제 정찰가로 고정. 흥정·추가요금 걱정 없이 투명하게.' },
-  { art: <ArtShield />, title: '자격증 + 심사 매니저', desc: '병원동행 자격증 보유자만, 자체 심사를 통과해야 활동합니다.' },
-  { art: <ArtMatch />, title: '자유로운 매칭', desc: '매니저는 소속이 아니에요. 승인된 매니저가 모든 요청에 지원하면 한 명을 직접 고르세요.' },
+  { img: '/gallery/care-1.jpg', art: <ArtPrice />, title: '정찰제 고정 요금', desc: '시간제 정찰가로 고정. 흥정·추가요금 걱정 없이 투명하게.' },
+  { img: '/gallery/care-2.jpg', art: <ArtShield />, title: '자격증 + 심사 매니저', desc: '병원동행 자격증 보유자만, 자체 심사를 통과해야 활동합니다.' },
+  { img: '/gallery/care-3.jpg', art: <ArtMatch />, title: '자유로운 매칭', desc: '매니저는 소속이 아니에요. 승인된 매니저가 모든 요청에 지원하면 한 명을 직접 고르세요.' },
 ];
 
 // 스크롤로 화면에 들어오면 한 번만 true (오른쪽에서 날아오는 효과용)
@@ -45,16 +54,19 @@ function useInView() {
   return [ref, shown];
 }
 
-function AboutFeature({ art, title, desc, flip }) {
+function AboutFeature({ img, art, title, desc, i }) {
   const [ref, shown] = useInView();
   return (
-    <FeatureRow ref={ref} className={`${flip ? 'flip' : ''} ${shown ? 'show' : ''}`}>
-      <div className="art">{art}</div>
+    <FeatureCard ref={ref} className={shown ? 'show' : ''} style={{ '--i': i }}>
+      <div className="photo">
+        <span className="fallback">{art}</span>
+        <img src={img} alt={title} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+      </div>
       <div className="txt">
         <strong>{title}</strong>
         <p>{desc}</p>
       </div>
-    </FeatureRow>
+    </FeatureCard>
   );
 }
 
@@ -155,7 +167,7 @@ export default function PCLanding() {
           <CenterTitle>구해줘 홍여사는 <b>이렇게</b> 다릅니다</CenterTitle>
           <AboutFeatures>
             {ABOUT_FEATURES.map((f, i) => (
-              <AboutFeature key={f.title} {...f} flip={i % 2 === 1} />
+              <AboutFeature key={f.title} {...f} i={i} />
             ))}
           </AboutFeatures>
         </Wide>
@@ -350,7 +362,7 @@ const Bar = styled.div`
 const Brand = styled.button`
   display: flex; align-items: center; gap: 12px;
   .txt { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
-  .txt strong { font-size: 30px; font-weight: 800; color: ${C.orange}; }
+  .txt strong { font-size: 26px; font-weight: 800; color: ${C.ink}; letter-spacing: -0.5px; }
   .txt span { font-size: 13px; color: ${C.sub}; margin-top: 3px; }
   &.footbrand { gap: 10px; margin-bottom: 14px; }
   &.footbrand strong { font-size: 24px; color: #fff; }
@@ -375,8 +387,8 @@ const Main = styled.main`
 `;
 
 const Left = styled.div`
-  .sub { font-size: 22px; font-weight: 600; color: ${C.text}; }
-  h1 { margin-top: 10px; font-size: 52px; font-weight: 800; line-height: 1.15; color: ${C.orange}; letter-spacing: -1px; }
+  .sub { font-size: 19px; font-weight: 500; color: ${C.gray}; }
+  h1 { margin-top: 12px; font-size: 50px; font-weight: 800; line-height: 1.18; color: ${C.ink}; letter-spacing: -1.5px; }
   .hint { margin-top: 14px; font-size: 13px; color: ${C.sub}; }
   @media (max-width: 1024px) {
     .sub { font-size: 17px; }
@@ -390,21 +402,21 @@ const CircleRow = styled.div`
 const Circle = styled.button`
   display: flex; flex-direction: column; align-items: center; gap: 12px;
   .ring {
-    width: 110px; height: 110px; border-radius: 50%;
-    border: 2px solid ${C.orange}; color: ${C.orange};
-    display: flex; align-items: center; justify-content: center; background: #fff;
+    width: 104px; height: 104px; border-radius: 50%;
+    border: 1px solid ${C.line}; color: ${C.ink}; background: ${C.soft};
+    display: flex; align-items: center; justify-content: center; transition: .15s;
   }
-  .lb { font-size: 17px; font-weight: 600; color: ${C.text}; }
-  &:hover .ring { background: ${C.orange}; color: #fff; transition: .15s; }
+  .lb { font-size: 16px; font-weight: 600; color: ${C.text}; }
+  &:hover .ring { background: ${C.ink}; border-color: ${C.ink}; color: #fff; }
 `;
 const ReviewStack = styled.div`
   position: relative; margin: 8px 0 22px;
-  .back { position: absolute; top: 10px; left: 10px; right: -6px; bottom: -6px;
-          background: #fff; border: 1px solid ${C.line}; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.05); }
+  .back { position: absolute; top: 8px; left: 8px; right: -5px; bottom: -5px;
+          background: ${C.soft}; border: 1px solid ${C.line}; border-radius: 14px; }
   .card { position: relative; background: #fff; border: 1px solid ${C.line}; border-radius: 14px;
-          padding: 16px 18px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
-  .tab { display: inline-block; font-size: 12px; font-weight: 700; color: ${C.orange};
-         background: #FFF1E6; padding: 4px 10px; border-radius: 999px; }
+          padding: 16px 18px; }
+  .tab { display: inline-block; font-size: 12px; font-weight: 700; color: ${C.gray};
+         background: ${C.soft}; padding: 4px 10px; border-radius: 6px; }
   .author { margin: 10px 0 6px; font-size: 13px; color: ${C.sub}; }
   .body { font-size: 14px; color: ${C.text}; line-height: 1.6; }
 `;
@@ -412,8 +424,8 @@ const ApplyBtn = styled.button`
   width: 100%; height: 56px; border-radius: 12px;
   background: ${C.orange}; color: #fff; font-size: 17px; font-weight: 700;
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  box-shadow: 0 6px 16px rgba(244,121,32,.28);
-  &:active { background: ${C.orangeDark}; }
+  transition: background .15s;
+  &:hover { background: ${C.orangeDark}; }
 `;
 
 const Center = styled.div`
@@ -435,26 +447,27 @@ const Tile = styled.div`
 
 const Right = styled.aside` display: flex; flex-direction: column; gap: 20px; `;
 const ManagerCard = styled.div`
-  background: ${C.mint}; border-radius: 18px; padding: 24px;
-  h2 { font-size: 24px; font-weight: 700; color: ${C.text}; }
-  .desc { margin: 6px 0 16px; color: ${C.sub}; font-weight: 600; }
+  background: #fff; border: 1px solid ${C.line}; border-radius: 18px; padding: 24px;
+  h2 { font-size: 22px; font-weight: 800; color: ${C.ink}; letter-spacing: -0.5px; }
+  .desc { margin: 6px 0 16px; color: ${C.gray}; font-weight: 500; }
   button { display: block; width: 100%; height: 52px; margin-top: 10px; border-radius: 12px;
-           background: #fff; border: 1px solid ${C.line}; font-size: 15px; font-weight: 700; color: ${C.text}; }
-  button.primary { background: ${C.orange}; border-color: ${C.orange}; color: #fff;
-                   &:active { background: ${C.orangeDark}; } }
+           background: #fff; border: 1px solid ${C.line}; font-size: 15px; font-weight: 700; color: ${C.text}; transition: .15s;
+           &:hover { border-color: ${C.ink}; } }
+  button.primary { background: ${C.ink}; border-color: ${C.ink}; color: #fff;
+                   &:hover { background: #000; border-color: #000; } }
   .note { margin-top: 12px; font-size: 13px; color: ${C.sub}; text-align: center; }
 `;
 const Contact = styled.a`
-  display: flex; align-items: center; gap: 14px; padding: 4px 2px;
+  display: flex; align-items: center; gap: 14px; padding: 16px; background: ${C.soft}; border-radius: 14px;
   .badge { flex-shrink: 0; text-align: center; line-height: 1.2; padding: 9px 11px; font-size: 13px; font-weight: 800;
-           background: #FFF1E6; color: ${C.orange}; border-radius: 10px; }
-  .num strong { font-size: 32px; font-weight: 700; color: ${C.orange}; letter-spacing: .5px; }
-  .num .time { display: block; margin-top: 2px; font-size: 14px; color: ${C.text}; font-weight: 700; }
+           background: #fff; color: ${C.gray}; border: 1px solid ${C.line}; border-radius: 8px; }
+  .num strong { font-size: 30px; font-weight: 800; color: ${C.ink}; letter-spacing: .3px; }
+  .num .time { display: block; margin-top: 2px; font-size: 13px; color: ${C.gray}; font-weight: 500; }
 `;
 
 /* 보조 섹션 */
 const Section = styled.section`
-  padding: 56px 0; scroll-margin-top: 80px; &.gray { background: #FAFAFA; } &.blue { background: #EEF4FB; }
+  padding: 56px 0; scroll-margin-top: 80px; &.gray { background: ${C.soft}; } &.blue { background: ${C.soft}; }
   @media (max-width: 1024px) { padding: 40px 0; }
 `;
 const Wide = styled.div`
@@ -472,7 +485,7 @@ const SecTitle = styled.h2`
 
 const Nav = styled.nav`
   flex: 1; display: flex; gap: 30px; justify-content: center;
-  a { font-size: 16px; font-weight: 600; color: ${C.text}; cursor: pointer; &:hover { color: ${C.orange}; } }
+  a { font-size: 15.5px; font-weight: 500; color: ${C.gray}; cursor: pointer; transition: color .15s; &:hover { color: ${C.ink}; } }
   @media (max-width: 1024px) { display: none; }
 `;
 const CenterTitle = styled.h2`
@@ -487,65 +500,75 @@ const CenterSub = styled.p`
   @media (max-width: 1024px) { font-size: 15px; margin-top: 10px; }
 `;
 const AboutFeatures = styled.div`
-  margin: 56px auto 0; max-width: 1000px; display: flex; flex-direction: column; gap: 28px;
-  @media (max-width: 1024px) { margin-top: 28px; gap: 16px; }
+  margin: 48px auto 0; max-width: 1100px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  @media (max-width: 1024px) { grid-template-columns: 1fr; gap: 18px; margin-top: 28px; }
 `;
-const FeatureRow = styled.div`
-  display: flex; align-items: center; gap: 64px;
-  &.flip { flex-direction: row-reverse; }
+const FeatureCard = styled.div`
+  background: #fff; border: 1px solid ${C.line}; border-radius: 18px; overflow: hidden;
 
-  .art {
-    flex-shrink: 0; width: 340px; height: 300px; border-radius: 24px;
-    background: #fff; border: 1px solid #DCE7F3;
-    box-shadow: 0 8px 24px rgba(31,80,140,.08);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .art svg { width: 62%; height: 62%; display: block; }
+  .photo { position: relative; aspect-ratio: 4 / 3; background: ${C.soft}; }
+  .photo .fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .photo .fallback svg { width: 46%; height: 46%; display: block; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 
-  .txt { flex: 1; }
-  .txt strong { display: block; font-size: 32px; font-weight: 800; line-height: 1.3; }
-  .txt p { margin-top: 18px; font-size: 19px; color: ${C.sub}; line-height: 1.8; max-width: 560px; }
+  .txt { padding: 24px 24px 28px; }
+  .txt strong { display: block; font-size: 20px; font-weight: 800; line-height: 1.35; color: ${C.ink}; letter-spacing: -0.4px; }
+  .txt p { margin-top: 12px; font-size: 15px; color: ${C.gray}; line-height: 1.75; }
 
-  /* 오른쪽에서 날아오는 등장 애니메이션 (scroll-in) */
-  opacity: 0; transform: translateX(120px);
-  transition: opacity .8s ease, transform .8s cubic-bezier(.16,.84,.34,1);
-  &.show { opacity: 1; transform: translateX(0); }
+  /* 아래에서 떠오르는 등장 애니메이션 (scroll-in, 카드별 시차) */
+  opacity: 0; transform: translateY(28px);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.16,.84,.34,1);
+  transition-delay: calc(var(--i, 0) * .12s);
+  &.show { opacity: 1; transform: translateY(0); }
 
   @media (max-width: 1024px) {
-    flex-direction: column; gap: 16px; text-align: center;
-    background: #fff; border: 1px solid #DCE7F3; border-radius: 18px;
-    padding: 24px 18px; box-shadow: 0 6px 18px rgba(31,80,140,.07);
-    &.flip { flex-direction: column; }
-    .art { width: 150px; height: 150px; border: none; box-shadow: none; border-radius: 16px; }
-    .txt strong { font-size: 21px; }
-    .txt p { margin-top: 10px; font-size: 15px; line-height: 1.6; max-width: none; }
+    .txt { padding: 18px 18px 22px; }
+    .txt strong { font-size: 18px; }
+    .txt p { margin-top: 10px; font-size: 14.5px; }
   }
 `;
 const ProcessGrid = styled.div`
-  display: flex; flex-direction: column; gap: 16px; margin: 36px auto 0; max-width: 760px;
-  @media (max-width: 560px) { gap: 12px; margin-top: 24px; }
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin: 40px auto 0; max-width: 920px;
+  @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); gap: 26px; }
+  @media (max-width: 560px) { grid-template-columns: 1fr; gap: 14px; margin-top: 24px; }
 `;
 const processHl = keyframes`
-  0%, 18%, 100% { border-color: ${C.line}; box-shadow: none; transform: scale(1); }
-  9% { border-color: ${C.orange}; box-shadow: 0 10px 26px rgba(244,121,32,.18); transform: scale(1.018); }
+  0%, 18%, 100% { border-color: ${C.line}; box-shadow: none; transform: translateY(0); }
+  9% { border-color: ${C.ink}; box-shadow: 0 12px 28px rgba(0,0,0,.10); transform: translateY(-4px); }
 `;
 const processNum = keyframes`
-  0%, 18%, 100% { color: #F4F4F4; }
-  9% { color: #FCE3B8; }
+  0%, 18%, 100% { color: #F2F2F2; }
+  9% { color: #DADADA; }
 `;
 const ProcessCard = styled.div`
-  position: relative; overflow: hidden;
-  display: flex; align-items: center; gap: 24px;
-  border-radius: 16px; padding: 22px 30px; background: #fff; border: 1px solid ${C.line};
+  position: relative;
+  border-radius: 16px; padding: 28px 26px; background: #fff; border: 1px solid ${C.line};
   animation: ${processHl} 7.2s ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * 1.2s);
-  .num { position: absolute; top: 50%; right: 28px; transform: translateY(-50%); font-size: 64px; font-weight: 800; color: #F4F4F4; line-height: 1; z-index: 0; animation: ${processNum} 7.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 1.2s); }
-  .art { position: relative; z-index: 1; width: 96px; height: 96px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; }
+  .num { position: absolute; top: 20px; right: 24px; font-size: 46px; font-weight: 800; color: #F2F2F2; line-height: 1; z-index: 0; animation: ${processNum} 7.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 1.2s); }
+  .art { position: relative; z-index: 1; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 42px; }
   .art svg { width: 100%; height: 100%; display: block; }
-  .txt { position: relative; z-index: 1; }
-  strong { display: block; margin: 0 0 8px; font-size: 19px; font-weight: 800; }
-  p { font-size: 14px; color: ${C.sub}; line-height: 1.6; white-space: pre-line; }
-  @media (max-width: 560px) { padding: 18px 20px; gap: 16px; .art { width: 72px; height: 72px; } }
+  .txt { position: relative; z-index: 1; margin-top: 16px; }
+  strong { display: block; margin: 0 0 8px; font-size: 18px; font-weight: 800; color: ${C.ink}; letter-spacing: -0.4px; }
+  p { font-size: 14px; color: ${C.gray}; line-height: 1.65; white-space: pre-line; }
+
+  /* 단계 흐름 화살표 — 카드 사이 gap 에 표시, 줄 끝(3n)은 숨김 */
+  &::after {
+    content: '→'; position: absolute; top: 50%; right: -22px; transform: translateY(-50%);
+    font-size: 24px; font-weight: 400; color: #CBCBCB; line-height: 1; z-index: 2; pointer-events: none;
+  }
+  &:nth-child(3n)::after { content: none; }
+
+  @media (max-width: 1024px) {
+    &:nth-child(3n)::after { content: '→'; }   /* 2열에선 3n 규칙 해제 */
+    &:nth-child(2n)::after { content: none; }   /* 2열 줄 끝(짝수)만 숨김 */
+  }
+  @media (max-width: 560px) {
+    padding: 22px 20px; .art { width: 56px; height: 56px; font-size: 36px; }
+    &::after, &:nth-child(3n)::after { content: '↓'; right: 50%; top: auto; bottom: -12px; transform: translateX(50%); }
+    &:last-child::after { content: none; }
+  }
   @media (prefers-reduced-motion: reduce) { &, .num { animation: none; } }
 `;
 const NotifyGrid = styled.div`
@@ -558,11 +581,11 @@ const NotifyCard = styled.div`
   .tag { font-size: 17px; font-weight: 800; color: ${C.text}; padding-left: 2px; }
   .tag em { font-style: normal; font-weight: 600; font-size: 14px; color: ${C.sub}; }
   .kk { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 360px;
-    border-radius: 16px; overflow: hidden; background: #93ACC8; padding: 18px;
+    border-radius: 16px; overflow: hidden; background: #BECDDE; padding: 18px;
     box-shadow: 0 6px 18px rgba(0,0,0,.08); }
-  /* 실제 캡처가 있는 카드: 카톡 스샷(세로 비율) 전체가 잘리지 않게 contain + 카톡 배경색 */
-  &.has-shot .kk { aspect-ratio: 75 / 145; min-height: 0; padding: 0; }
-  .kk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 2; background: #93ACC8; }
+  /* 실제 캡처가 있는 카드: 알림톡 말풍선만 크롭한 가로형 스샷 — contain + 카톡 채팅 배경색 */
+  &.has-shot .kk { aspect-ratio: 19 / 17; min-height: 0; padding: 0; }
+  .kk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 2; background: #BECDDE; }
   .mock { flex: 1; display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; }
   .kkhead { display: flex; align-items: center; gap: 8px; background: #FEE500; color: #3C1E1E;
     font-size: 13px; font-weight: 700; padding: 11px 15px; }
@@ -574,45 +597,46 @@ const NotifyCard = styled.div`
     border: 1px solid #E6E6E6; border-radius: 8px; font-size: 13px; font-weight: 600; color: #777; }
 `;
 const PlanGrid = styled.div`
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 48px; align-items: stretch;
-  & > * { width: calc((100% - 40px) / 3); }
-  @media (max-width: 1024px) { gap: 30px 16px; margin-top: 34px; & > * { width: calc((100% - 16px) / 2); } }
-  @media (max-width: 560px) { gap: 30px; & > * { width: 100%; } }
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 46px auto 0; max-width: 1120px; align-items: stretch;
+  @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); gap: 26px 14px; margin-top: 34px; }
+  @media (max-width: 560px) { grid-template-columns: 1fr; gap: 16px; }
 `;
 const PlanCard = styled.div`
-  position: relative; border-radius: 20px; padding: 38px 26px;
-  background: ${({ $featured }) => ($featured ? C.orange : '#FFF8F0')};
-  border: 1.5px solid ${C.orange};
-  color: ${({ $featured }) => ($featured ? '#fff' : C.text)};
+  position: relative; border-radius: 16px; padding: 30px 20px;
+  background: #fff;
+  border: 1px solid ${({ $featured }) => ($featured ? C.ink : C.line)};
+  color: ${C.text};
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  ${({ $featured }) => $featured ? 'box-shadow: 0 14px 30px rgba(244,121,32,.32); transform: translateY(-8px);' : ''}
+  ${({ $featured }) => $featured ? 'box-shadow: 0 10px 28px rgba(0,0,0,.09);' : ''}
 `;
 const Ribbon = styled.div`
-  position: absolute; top: -15px; left: 50%; transform: translateX(-50%); white-space: nowrap;
-  background: #333; color: #fff; font-size: 13px; font-weight: 700; padding: 7px 14px; border-radius: 999px;
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: ${C.ink}; color: #fff; font-size: 12px; font-weight: 700; padding: 6px 13px; border-radius: 999px;
 `;
 const TimeBadge = styled.span`
-  padding: 8px 20px; border-radius: 999px; font-size: 15px; font-weight: 700;
-  background: ${({ $featured }) => ($featured ? '#fff' : C.orange)};
-  color: ${({ $featured }) => ($featured ? C.orange : '#fff')};
+  padding: 6px 15px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  background: ${({ $featured }) => ($featured ? C.ink : C.soft)};
+  color: ${({ $featured }) => ($featured ? '#fff' : C.gray)};
 `;
-const PlanName = styled.div` margin-top: 18px; font-size: 23px; font-weight: 800; `;
+const PlanName = styled.div` margin-top: 16px; font-size: 19px; font-weight: 800; color: ${C.ink}; `;
 const PlanPrice = styled.div`
-  margin-top: 10px; font-size: 34px; font-weight: 800;
-  color: ${({ $featured }) => ($featured ? '#FFF06B' : C.orange)};
+  margin-top: 8px; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;
+  color: ${({ $featured }) => ($featured ? C.orange : C.ink)};
 `;
 const PlanDesc = styled.ul`
-  margin: 22px 0; width: 100%; text-align: left; font-size: 15px; line-height: 1.95;
+  margin: 18px 0; width: 100%; text-align: left; font-size: 13.5px; line-height: 1.8; color: ${C.gray};
 `;
 const PlanBtn = styled.button`
-  margin-top: auto; width: 100%; height: 56px; border-radius: 12px; font-size: 16.5px; font-weight: 700;
-  background: ${({ $featured }) => ($featured ? '#fff' : C.orange)};
-  color: ${({ $featured }) => ($featured ? C.orange : '#fff')};
+  margin-top: auto; width: 100%; height: 50px; border-radius: 10px; font-size: 15px; font-weight: 700; transition: .15s;
+  background: ${({ $featured }) => ($featured ? C.ink : '#fff')};
+  color: ${({ $featured }) => ($featured ? '#fff' : C.ink)};
+  border: 1px solid ${({ $featured }) => ($featured ? C.ink : C.line)};
+  &:hover { ${({ $featured }) => ($featured ? 'background: #000;' : `border-color: ${C.ink};`)} }
 `;
 const NoteBox = styled.div`
   margin-top: 36px; display: grid; grid-template-columns: repeat(3,1fr); gap: 24px;
-  background: #FAFAFA; border-radius: 16px; padding: 28px;
-  h4 { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+  background: ${C.soft}; border-radius: 16px; padding: 28px;
+  h4 { font-size: 16px; font-weight: 800; color: ${C.ink}; margin-bottom: 10px; }
   p { font-size: 14px; color: ${C.sub}; line-height: 1.8; }
   @media (max-width: 1024px) { grid-template-columns: 1fr; gap: 18px; padding: 20px; }
 `;

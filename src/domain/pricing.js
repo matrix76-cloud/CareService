@@ -37,7 +37,7 @@ export const GRADES = {
 export const PLANS = [
   { key: 'short', name: '단기형', hours: 1, price: 33000, desc: ['예외적 단기 동행 (접수 / 약 수령 등)'] },
   { key: 'basic', name: '기본형', hours: 2, price: 49000, desc: ['경증·외래·단순 진료용', '일반 진료 및 검사 동행'] },
-  { key: 'standard', name: '표준형', hours: 3, price: 66000, featured: true, ribbon: '가장 많이 선택한 대표 요금제',
+  { key: 'standard', name: '표준형', hours: 3, price: 66000, featured: true, ribbon: '대표 요금제',
     desc: ['접수·수납·진료 내용 정리', '보호자 전달', '병원동행 기본서비스'] },
   { key: 'extended', name: '확장형', hours: 5, price: 99000, desc: ['장시간 검사·촬영·진료 동행', '중간에 끊기지 않는 연속 동행'] },
   { key: 'longterm', name: '장기·투석형', hours: 9, price: 176000, desc: ['반복적·하루 단위 동행'] },
